@@ -66,10 +66,14 @@ jobs:
         run: grep -vE '(^#|^$)' build/right/zephyr/.config
       - name: Rename zmk.uf2
         run: cp build/left/zephyr/zmk.uf2 ${{ steps.get_info.outputs.file_prefix }}-left.uf2 && cp build/right/zephyr/zmk.uf2 ${{ steps.get_info.outputs.file_prefix }}-right.uf2
-      - name: Archive (Adv360)
+      - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-${{ matrix.build.variant }}
           path: |
             ${{ steps.get_info.outputs.file_prefix }}-left.uf2
             ${{ steps.get_info.outputs.file_prefix }}-right.uf2
+      - run: |
+          echo "[download firmware](${artifact_url})" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          artifact_url: ${{ steps.upload.outputs.artifact-url }}
